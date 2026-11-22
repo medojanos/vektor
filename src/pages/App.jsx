@@ -25,6 +25,7 @@ export default function App() {
     const [file, setFile] = useState();
     const [headerRow, setHeaderRow] = useState(1);
     const [selectedStops, setSelectedStops] = useState([]);
+    const [sortDirection, setSortDirection] = useState("");
 
     useEffect(() => {
         async function loadRoute() {
@@ -88,6 +89,11 @@ export default function App() {
     }
 
     async function handleImport() {
+        if (!file) {
+            alert("Please select an Excel file first.");
+            return;
+        }
+
         setLoading(true);
         try {
             if (override) {
@@ -96,7 +102,7 @@ export default function App() {
             };
             if (!override) {
                 const stops = await importExcel({file: file, columnHeader: dataHeader, headerRow: headerRow, overrideStops: route.stops});
-                await updateRoute({...route, stops: [...route.stops, ...stops]});
+                await updateRoute({...route, stops: [...stops, ...route.stops]});
             };
         } catch (error) {
             alert("Error importing Excel file " + error.message);
@@ -143,6 +149,19 @@ export default function App() {
 
             await updateRoute({...route, stops: newStops});
         }
+    }
+
+    async function sortStopsByCreatedAt(direction) {
+        const sortedStops = [...route.stops].sort((first, second) => {
+            const firstCreatedAt = Number(first.created_at) || 0;
+            const secondCreatedAt = Number(second.created_at) || 0;
+            return direction === "asc"
+                ? firstCreatedAt - secondCreatedAt
+                : secondCreatedAt - firstCreatedAt;
+        });
+
+        setSortDirection(direction);
+        await updateRoute({...route, stops: sortedStops});
     }
 
     async function startRouteWithSelected() {
@@ -201,7 +220,7 @@ export default function App() {
             <div className="p-3 d-flex align-items-center">
                 <h4>Import stops</h4>
                 <button id="add-stop" data-bs-toggle="collapse" data-bs-target="#import" aria-expanded="false" aria-controls="import" className="collapsed button-transparent">
-                    <ion-icon style={{fontSize: 22}} name="arrow-down"></ion-icon>
+                    <ion-icon name="arrow-down"></ion-icon>
                 </button>
             </div>
             <div id="import" className="collapse p-3">
@@ -318,7 +337,7 @@ export default function App() {
                         <div className="col-12 col-xl-5 order-xl-1">
                             <div className="d-flex align-items-center justify-content-between mt-3 mt-xl-0">
                                 <a type="button" onClick={startRouteWithSelected} className="d-flex align-items-center">
-                                    <ion-icon style={{fontSize: 22, marginRight: 10}} name="add-circle"></ion-icon>
+                                    <ion-icon style={{marginRight: 10}} name="add-circle"></ion-icon>
                                     <span className="me-2">Make new route</span>
                                 </a>
                                 <button style={{color: "red"}} className="d-flex align-items-center button-transparent" onClick={() => {
@@ -327,7 +346,7 @@ export default function App() {
                                     updateRoute({...route, stops: newStops});
                                 }}>
                                     <span className="me-2">Delete selected</span>
-                                    <ion-icon style={{fontSize: 22, marginRight: 10}} name="trash"></ion-icon>
+                                    <ion-icon style={{marginRight: 10}} name="trash"></ion-icon>
                                 </button>
                             </div>
                             <div className="d-flex align-items-center justify-content-between mt-3">
@@ -343,11 +362,21 @@ export default function App() {
                 </div>
                 <div className="row">
                     <div className="col-12 col-xl-5 overflow-y-scroll" style={{maxHeight: "60vh"}}>
-                        <div className="d-flex align-items-center">
-                            <span>Add stop manually</span>
-                            <button id="add-stop" type="button" data-bs-toggle="collapse" data-bs-target="#stop-form" aria-expanded="false" aria-controls="stop-form" className="collapsed button-transparent">
-                                <ion-icon style={{fontSize: 22}} name="arrow-down"></ion-icon>
+                        <div className="d-flex justify-content-between">
+                            <button type="button" className="button-transparent d-flex align-items-center collapsed button-transparent" id="add-stop" data-bs-toggle="collapse"  data-bs-target="#stop-form" aria-expanded="false" aria-controls="stop-form">
+                                <span className="me-2">Add stop manually</span>
+                                <ion-icon name="arrow-down"></ion-icon>
                             </button>
+                            <div>
+                                <button type="button" className="button-transparent d-flex align-items-center" id="sort" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                    <span className="me-2">Sort by</span>
+                                    <ion-icon name="caret-down-circle"></ion-icon>
+                                </button>
+                                <div className="dropdown-menu box" aria-labelledby="sort">
+                                    <a type="button" onClick={() => sortStopsByCreatedAt("desc")} className={`dropdown-item ${sortDirection === "desc" ? "active" : ""}`}>Newest first</a>
+                                    <a type="button" onClick={() => sortStopsByCreatedAt("asc")} className={`dropdown-item ${sortDirection === "asc" ? "active" : ""}`}>Oldest first</a>
+                                </div>
+                            </div>
                         </div>
                         <form id="stop-form" className="collapse mt-2 box" onSubmit={async e => {
                                 e.preventDefault();

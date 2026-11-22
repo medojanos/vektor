@@ -132,6 +132,7 @@ function StopCard({stop, onEdit, onDelete, onMoveUp, onMoveDown, onMakeFirst, on
                 <div id={`details-${stop.id}`} className={`collapse ${expanded || editing ? "show" : ""}`}>
                     <hr/>
                     <p>Order Number: {stop.id}</p>
+                    <p>Created At: {new Date(stop.created_at).toLocaleString()}</p>
                     {
                         editing ?
                         <div className="my-1">

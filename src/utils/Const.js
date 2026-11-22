@@ -3,7 +3,7 @@ const fields = [
     { key: "name", label: "Name" },
     { key: "email", label: "Email" },
     { key: "phone", label: "Phone" },
-    { key: "price", label: "Price" },
+    { key: "price", label: "Parcel Price" },
     { key: "deliveryPrice", label: "Delivery price" },
     { key: "postalCode", label: "Postal code" },
     { key: "city", label: "City" },
@@ -13,4 +13,19 @@ const fields = [
     { key: "parcel", label: "Parcel" }
 ];
 
-export {fields}
+const synonyms = {
+    id: ["id"],
+    name: ["name", "neve", "név"],
+    email: ["email"],
+    phone: ["phone", "telefonszám"],
+    price: ["parcel price", "termékek teljes összeg"],
+    deliveryPrice: ["delivery price", "szállítási költség"],
+    postalCode: ["postal code", "szállítási irányítószám"],
+    city: ["city", "szállítási település"],
+    address: ["address", "szállítási cím"],
+    addressOther: ["address other", "szállítási cím egyéb"],
+    note: ["note", "megjegyzés"],
+    parcel: ["parcel", "tételek"]
+};
+
+export {fields, synonyms}

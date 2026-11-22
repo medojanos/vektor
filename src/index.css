@@ -131,6 +131,18 @@ hr {
     opacity: 0.35;
 }
 
+ion-icon {
+    font-size: 22px;
+}
+
+.dropdown-menu {
+    z-index: 1000 !important;
+}
+
+.leaflet-top {
+    z-index: 500 !important;
+}
+
 /* Own elements */
 
 #add-stop ion-icon {

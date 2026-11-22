@@ -10,12 +10,25 @@ function fileName(stops) {
     return "route"
 }
 
+const numericFields = new Set(["price", "deliveryPrice"]);
+
+function exportValue(key, value) {
+    if (value === null || value === undefined) return "";
+    if (numericFields.has(key) && typeof value === "string") {
+        const trimmedValue = value.trim();
+        if (trimmedValue !== "" && Number.isFinite(Number(trimmedValue))) {
+            return Number(trimmedValue);
+        }
+    }
+    return value;
+}
+
 export default function exportExcel(stops) {
     const data = stops.map((stop) =>
         Object.fromEntries(
             fields.map(({ key, label }) => [
                 label,
-                String(stop[key] ?? stop.location?.[key])
+                exportValue(key, stop[key] ?? stop.location?.[key])
             ])
         )
     );

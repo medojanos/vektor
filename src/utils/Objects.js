@@ -22,6 +22,7 @@ class Location {
 }
 
 class Stop {
+  created_at;
   id;
   name;
   email;
@@ -43,7 +44,8 @@ class Stop {
   };
 
   constructor({id, name, email, phone, price, deliveryPrice, parcel, note, postalCode, city, address, addressOther, coordinates, active} = {}) {
-    this.id = id || Date.now();
+    this.created_at = Date.now();
+    this.id = id || this.created_at;
     this.name = name || "";
     this.email = email || "";
     this.phone = phone || "";

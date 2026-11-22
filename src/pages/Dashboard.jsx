@@ -45,7 +45,7 @@ export default function Dashboard() {
       </header>
       <div className="d-flex align-items-center flex-column mt-3">
         <h2>My routes</h2>
-        <p>Create a new route.</p>
+        <p>See your routes listed here.</p>
         <button className="mt-3" disabled={!routesReady} onClick={() => startRoute(new Route())}>
           Start planning
         </button>

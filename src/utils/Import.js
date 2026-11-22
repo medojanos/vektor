@@ -41,7 +41,11 @@ export default function importExcel({file, overrideStops, columnHeader, headersO
         const validRows = rows
           .slice(headerRowNumber)
           .filter(row => row.some(cell => cell !== ""))
-          .filter(row => row[columnHeader?.deliveryPrice] !== "0")
+          .filter(row => {
+            const deliveryPriceIndex = columnHeader?.deliveryPrice;
+            if (deliveryPriceIndex === undefined || deliveryPriceIndex === null || deliveryPriceIndex === "") return true;
+            return Number(row[deliveryPriceIndex]) !== 0;
+          })
           .filter(row => {
             const id = row[columnHeader?.id];
             if (id === undefined || id === null || id === "") return true;
@@ -51,34 +55,43 @@ export default function importExcel({file, overrideStops, columnHeader, headersO
             return true;
           })
           .map(row => {
-            if (!columnHeader?.city) return row
-            row[columnHeader.city] = row[columnHeader.city].replace("ker.", "kerület");
+            if (columnHeader?.city === undefined || columnHeader?.city === null || columnHeader?.city === "") return row;
+            const city = row[columnHeader.city];
+            if (typeof city === "string") {
+              row[columnHeader.city] = city.replace("ker.", "kerület");
+            }
             return row;
           })
 
         const stops = [];
 
         for (const row of validRows) {
-          const coordinates = await getCoordinates(`${row[columnHeader.postalCode] || ""} ${row[columnHeader.city] || ""}, ${row[columnHeader.address] || ""}`);
+          const postalCode = columnHeader?.postalCode !== undefined ? row[columnHeader.postalCode] : "";
+          const city = columnHeader?.city !== undefined ? row[columnHeader.city] : "";
+          const address = columnHeader?.address !== undefined ? row[columnHeader.address] : "";
+          const addressOther = columnHeader?.addressOther !== undefined ? row[columnHeader.addressOther] : "";
+          const coordinates = await getCoordinates(`${postalCode || ""} ${city || ""}, ${address || ""}`);
           stops.push(
             new Stop(
               {
-                id: row[columnHeader.id],
-                name: row[columnHeader.name],
-                email: row[columnHeader.email],
-                phone: row[columnHeader.phone],
+                id: columnHeader?.id !== undefined && row[columnHeader.id] !== null && row[columnHeader.id] !== ""
+                  ? String(row[columnHeader.id])
+                  : undefined,
+                name: columnHeader?.name !== undefined ? row[columnHeader.name] : "",
+                email: columnHeader?.email !== undefined ? row[columnHeader.email] : "",
+                phone: columnHeader?.phone !== undefined ? row[columnHeader.phone] : "",
 
-                price: row[columnHeader.price],
-                deliveryPrice: row[columnHeader.deliveryPrice],
+                price: columnHeader?.price !== undefined ? row[columnHeader.price] : 0,
+                deliveryPrice: columnHeader?.deliveryPrice !== undefined ? row[columnHeader.deliveryPrice] : 0,
 
-                postalCode: row[columnHeader.postalCode],
-                city: row[columnHeader.city],
-                address: row[columnHeader.address],
-                addressOther: row[columnHeader.addressOther],
-                fullAddress: `${row[columnHeader.postalCode]} ${row[columnHeader.city]}, ${row[columnHeader.address]} ${row[columnHeader.addressOther]}`,
+                postalCode: postalCode,
+                city: city,
+                address: address,
+                addressOther: addressOther,
+                fullAddress: `${postalCode || ""} ${city || ""}, ${address || ""} ${addressOther || ""}`,
                 
-                note: row[columnHeader.note],
-                parcel: row[columnHeader.parcel],
+                note: columnHeader?.note !== undefined ? row[columnHeader.note] : "",
+                parcel: columnHeader?.parcel !== undefined ? row[columnHeader.parcel] : "",
 
                 coordinates: coordinates,
 
