@@ -160,7 +160,21 @@ export default function App() {
                 : secondCreatedAt - firstCreatedAt;
         });
 
-        setSortDirection(direction);
+        setSortDirection(`created-${direction}`);
+        await updateRoute({...route, stops: sortedStops});
+    }
+
+    async function sortStopsByOrderNumber(direction) {
+        const sortedStops = [...route.stops].sort((first, second) => {
+            const comparison = String(first.id ?? "").localeCompare(
+                String(second.id ?? ""),
+                undefined,
+                {numeric: true, sensitivity: "base"}
+            );
+            return direction === "asc" ? comparison : -comparison;
+        });
+
+        setSortDirection(`order-${direction}`);
         await updateRoute({...route, stops: sortedStops});
     }
 
@@ -373,8 +387,10 @@ export default function App() {
                                     <ion-icon name="caret-down-circle"></ion-icon>
                                 </button>
                                 <div className="dropdown-menu box" aria-labelledby="sort">
-                                    <a type="button" onClick={() => sortStopsByCreatedAt("desc")} className={`dropdown-item ${sortDirection === "desc" ? "active" : ""}`}>Newest first</a>
-                                    <a type="button" onClick={() => sortStopsByCreatedAt("asc")} className={`dropdown-item ${sortDirection === "asc" ? "active" : ""}`}>Oldest first</a>
+                                    <a type="button" onClick={() => sortStopsByCreatedAt("desc")} className={`dropdown-item ${sortDirection === "created-desc" ? "active" : ""}`}>Newest first</a>
+                                    <a type="button" onClick={() => sortStopsByCreatedAt("asc")} className={`dropdown-item ${sortDirection === "created-asc" ? "active" : ""}`}>Oldest first</a>
+                                    <a type="button" onClick={() => sortStopsByOrderNumber("asc")} className={`dropdown-item ${sortDirection === "order-asc" ? "active" : ""}`}>Order number: low to high</a>
+                                    <a type="button" onClick={() => sortStopsByOrderNumber("desc")} className={`dropdown-item ${sortDirection === "order-desc" ? "active" : ""}`}>Order number: high to low</a>
                                 </div>
                             </div>
                         </div>
