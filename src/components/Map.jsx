@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, memo } from "react";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 
@@ -18,7 +18,7 @@ const DefaultIcon = L.icon({
 
 L.Marker.prototype.options.icon = DefaultIcon;
 
-export default function Map({coordinates, stops}) {
+export default memo(function Map({coordinates, stops}) {
   const mapContainer = useRef(null);
 
   useEffect(() => {
@@ -64,4 +64,4 @@ export default function Map({coordinates, stops}) {
       }}
     />
   );
-}
+})

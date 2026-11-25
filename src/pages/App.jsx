@@ -436,9 +436,10 @@ export default function App() {
                             <button type="reset" className="button-warning" onClick={() => setNewStop({})}>Clear</button>
                         </form>
                         {
-                            route.stops.map(stop => (
+                            route.stops.map((stop, index) => (
                                 <StopCard 
                                     key={stop.id} 
+                                    index={index}
                                     stop={stop} 
                                     selected={selectedStops.includes(stop.id)}
                                     onSelect={id => {

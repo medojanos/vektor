@@ -1,7 +1,7 @@
 import { useState, memo } from "react"
 import DisplayTime from "../utils/DisplayTime";
 
-function StopCard({stop, onEdit, onDelete, onMoveUp, onMoveDown, onMakeFirst, onMakeLast, onToggle, selected, onSelect}) {
+function StopCard({stop, onEdit, onDelete, onMoveUp, onMoveDown, onMakeFirst, onMakeLast, onToggle, selected, onSelect, index}) {
     const [editing, setEditing] = useState(false);
     const [expanded, setExpanded] = useState(false);
     const [newStop, setNewStop] = useState(stop);
@@ -80,6 +80,7 @@ function StopCard({stop, onEdit, onDelete, onMoveUp, onMoveDown, onMakeFirst, on
                             </div>
                             :
                             <div>
+                                <span>{`${index + 1}. `}</span>
                                 <b>{stop.location.fullAddress}</b>
                                 {!stop.active && <b className="text-secondary ms-1">Inactive</b>}
                                 {!stop.location.coordinates && <b className="ms-1 text-warning">Missing coordinates</b>}
