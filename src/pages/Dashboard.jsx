@@ -3,7 +3,7 @@ import {Route} from "../utils/Objects"
 import { useEffect, useState } from 'react';
 import RouteCard from '../components/RouteCard';
 import exportExcel from '../utils/Export.js';
-import {addRouteAndSelect, deleteRoute, getRoutes, selectRoute} from '../utils/RouteStorage.js';
+import {addRouteAndSelect, deleteRoute, getRoutes, persistCurrentRoute, selectRoute} from '../utils/RouteStorage.js';
 
 export default function Dashboard() {
   const [routes, setRoute] = useState([]);
@@ -72,6 +72,15 @@ export default function Dashboard() {
                     setRoute(previous => previous.filter(r => r.createdAt !== createdAt));
                   } catch (error) {
                     alert("Error deleting route: " + error.message);
+                  }
+                }}
+                onRename={async (createdAt, name) => {
+                  try {
+                    const updatedRoute = {...route, name};
+                    await persistCurrentRoute(updatedRoute);
+                    setRoute(previous => previous.map(r => r.createdAt === createdAt ? updatedRoute : r));
+                  } catch (error) {
+                    alert("Error renaming route: " + error.message);
                   }
                 }}
                 onExport={stops => exportExcel(stops)}

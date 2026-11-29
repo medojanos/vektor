@@ -302,7 +302,7 @@ export default function App() {
                 <button className="my-2" onClick={() => handleImport()}>Load</button>
             </div>
             <div className="box m-3">
-                <h3>{StartEnd(route).start + ' → ' + StartEnd(route).end}</h3>
+                <h3>{route.name || StartEnd(route).start + ' → ' + StartEnd(route).end}</h3>
                 <hr/>
                 <table className="text-center">
                     <thead>

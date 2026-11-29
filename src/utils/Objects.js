@@ -63,14 +63,17 @@ class Route {
 
   createdAt;
 
+  name;
+
   totalDistance;
   totalDuration;
 
   geometry;
 
-  constructor({stops, totalDistance, totalDuration, geometry} = {}) {
+  constructor({createdAt, name, stops, totalDistance, totalDuration, geometry} = {}) {
     this.stops = stops || [];
-    this.createdAt = Date.now();
+    this.createdAt = createdAt || Date.now();
+    this.name = name || "";
     this.totalDistance = totalDistance || 0;
     this.totalDuration = totalDuration || 0;
     this.geometry = geometry || 0;
