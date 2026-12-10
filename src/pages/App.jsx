@@ -110,7 +110,7 @@ export default function App() {
             setLoading(false);
         }
     }
-    async function updateStop(id, newStop) {
+    async function updateStop(id, newStop, position) {
         const newCoordinates = await getCoordinates(`${newStop.location.postalCode} ${newStop.location.city}, ${newStop.location.address}`);
 
         const newStops = route.stops.map(stop => {
@@ -126,6 +126,15 @@ export default function App() {
                 active: Boolean(newCoordinates)
             };
         });
+
+        if (Number.isInteger(position)) {
+            const currentIndex = newStops.findIndex(stop => stop.id === id);
+            if (currentIndex !== -1) {
+                const [updatedStop] = newStops.splice(currentIndex, 1);
+                const targetIndex = Math.min(Math.max(position - 1, 0), newStops.length);
+                newStops.splice(targetIndex, 0, updatedStop);
+            }
+        }
         
         await updateRoute({...route, stops: newStops});
     }
@@ -368,7 +377,7 @@ export default function App() {
                                     <span className="me-2">Select all</span>
                                 </button>
                                 <button className="d-flex align-items-center button-transparent" onClick={() => setSelectedStops([])}>
-                                    <span className="me-2">Deselect all</span>
+                                    <span className="me-2">Deselect all ({selectedStops.length})</span>
                                 </button>
                             </div>
                         </div>
@@ -440,6 +449,7 @@ export default function App() {
                                 <StopCard 
                                     key={stop.id} 
                                     index={index}
+                                    stopCount={route.stops.length}
                                     stop={stop} 
                                     selected={selectedStops.includes(stop.id)}
                                     onSelect={id => {

@@ -1,15 +1,6 @@
 import * as XLSX from "xlsx";
 import { fields } from "./Const";
 
-function fileName(stops) {
-    const format = city => (city.toLowerCase().replace(" ", ""));
-    const activeStops = stops.filter(stop => stop.active);
-    const start = stops[0]?.location.city;
-    const end = activeStops[activeStops.length-1]?.location.city;
-    if (start && end) return `${format(start)}-${format(end)}`;
-    return "route"
-}
-
 const numericFields = new Set(["price", "deliveryPrice"]);
 
 function exportValue(key, value) {
@@ -23,7 +14,7 @@ function exportValue(key, value) {
     return value;
 }
 
-export default function exportExcel(stops) {
+export default function exportExcel(stops, name) {
     const data = stops.map((stop) =>
         Object.fromEntries(
             fields.map(({ key, label }) => [
@@ -38,5 +29,5 @@ export default function exportExcel(stops) {
 
     XLSX.utils.book_append_sheet(workbook, worksheet, "Stops");
 
-    XLSX.writeFile(workbook, `${fileName(stops)}.xlsx`);
+    XLSX.writeFile(workbook, `${name || "route"}.xlsx`);
 }

@@ -83,7 +83,7 @@ export default function Dashboard() {
                     alert("Error renaming route: " + error.message);
                   }
                 }}
-                onExport={stops => exportExcel(stops)}
+                onExport={stops => exportExcel(stops, route.name)}
               />
             ))
             :

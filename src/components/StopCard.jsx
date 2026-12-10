@@ -1,10 +1,11 @@
 import { useState, memo } from "react"
 import DisplayTime from "../utils/DisplayTime";
 
-function StopCard({stop, onEdit, onDelete, onMoveUp, onMoveDown, onMakeFirst, onMakeLast, onToggle, selected, onSelect, index}) {
+function StopCard({stop, onEdit, onDelete, onMoveUp, onMoveDown, onMakeFirst, onMakeLast, onToggle, selected, onSelect, index, stopCount}) {
     const [editing, setEditing] = useState(false);
     const [expanded, setExpanded] = useState(false);
     const [newStop, setNewStop] = useState(stop);
+    const [position, setPosition] = useState(index + 1);
 
     function handleSubmit(e) {
         if (e) e.preventDefault();
@@ -14,7 +15,7 @@ function StopCard({stop, onEdit, onDelete, onMoveUp, onMoveDown, onMakeFirst, on
                 ...newStop.location, 
                 fullAddress: `${newStop.location?.postalCode || ""} ${newStop.location?.city || ""} ${newStop.location?.address || ""} ${newStop.location?.addressOther || ""}`.trim()
             }
-        });
+        }, Number(position));
         setEditing(false);
     }
 
@@ -26,6 +27,16 @@ function StopCard({stop, onEdit, onDelete, onMoveUp, onMoveDown, onMakeFirst, on
                             {
                                 editing ?
                                 <div className="d-flex flex-wrap align-items-center">
+                                <input
+                                    type="number"
+                                    aria-label="Stop position"
+                                    min="1"
+                                    max={stopCount}
+                                    required
+                                    style={{maxWidth: 70}}
+                                    value={position}
+                                    onChange={e => setPosition(e.target.value)}
+                                />
                                 <input
                                     style={{maxWidth: 100}}
                                     defaultValue={stop.location?.postalCode}
@@ -247,6 +258,7 @@ function StopCard({stop, onEdit, onDelete, onMoveUp, onMoveDown, onMakeFirst, on
                             handleSubmit();
                         } else {
                             setNewStop(stop);
+                            setPosition(index + 1);
                             setEditing(true);
                         }
                     }}>

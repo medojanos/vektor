@@ -18,7 +18,7 @@ export default function RouteCard({route, onOpen, onDelete, onExport, onRename})
     return (
         <div className="route-card mb-3">
             <form onSubmit={handleSubmit}>
-                <div className="d-flex align-items-center">
+                <div className="d-flex align-items-center justify-content-between">
                     {
                         editing ?
                         <div className="position-relative d-inline-block">
