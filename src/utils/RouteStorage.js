@@ -72,7 +72,16 @@ export async function getRoutes() {
     const completed = transactionComplete(transaction);
     const routes = await requestResult(transaction.objectStore(ROUTES_STORE).getAll());
     await completed;
-    return routes;
+    return routes.sort((first, second) => (first.order ?? first.createdAt) - (second.order ?? second.createdAt));
+}
+
+export async function persistRouteOrder(routes) {
+    const database = await getReadyDatabase();
+    const transaction = database.transaction(ROUTES_STORE, "readwrite");
+    const completed = transactionComplete(transaction);
+    const routeStore = transaction.objectStore(ROUTES_STORE);
+    routes.forEach((route, order) => routeStore.put({...route, order}));
+    await completed;
 }
 
 export async function getSelectedRoute() {
@@ -92,8 +101,11 @@ export async function persistCurrentRoute(route) {
     const request = routeStore.get(route.createdAt);
 
     request.onsuccess = () => {
-        if (request.result) routeStore.put(route);
-        transaction.objectStore(SETTINGS_STORE).put({key: "selected", route});
+        const updatedRoute = request.result?.order !== undefined && route.order === undefined
+            ? {...route, order: request.result.order}
+            : route;
+        if (request.result) routeStore.put(updatedRoute);
+        transaction.objectStore(SETTINGS_STORE).put({key: "selected", route: updatedRoute});
     };
 
     await completed;
